@@ -1,38 +1,44 @@
-Role Name
-=========
+markdown
+# Ansible Role: Lighthouse
 
-A brief description of the role goes here.
+Роль для установки веб-интерфейса [Lighthouse](https://github.com) для ClickHouse и настройки веб-сервера Nginx.
 
-Requirements
-------------
+## Требования
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ansible >= 2.12
+- Целевой хост с поддержкой `systemd` (RHEL/CentOS, Ubuntu, Debian)
+- Доступ с целевого хоста к `github.com` и репозиториям пакетов ОС
 
-Role Variables
---------------
+## Переменные роли
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+| Переменная | Значение по умолчанию | Описание |
+| :--- | :--- | :--- |
+| `lighthouse_vcs` | `"https://github.com"` | URL Git-репозитория Lighthouse |
+| `lighthouse_version` | `"master"` | Ветка, тег или коммит для клонирования |
+| `lighthouse_location_dir` | `"/var/www/lighthouse"` | Директория размещения файлов сайта |
+| `lighthouse_nginx_user` | `"nginx"` | Пользователь Nginx (`www-data` для Debian/Ubuntu) |
+| `lighthouse_nginx_group` | `"nginx"` | Группа Nginx (`www-data` для Debian/Ubuntu) |
+| `lighthouse_nginx_port` | `80` | Порт виртуального хоста Nginx |
+| `lighthouse_nginx_server_name` | `"localhost"` | Значение `server_name` в конфигурации Nginx |
+| `lighthouse_nginx_conf_dir` | `"/etc/nginx/conf.d"` | Директория дополнительных конфигов Nginx |
 
-Dependencies
-------------
+## Зависимости
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+Зависимости от других ролей отсутствуют.
 
-Example Playbook
-----------------
+## Пример плейбука
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+---
+- name: Install and configure Lighthouse
+  hosts: lighthouse
+  become: true
+  tags:
+    - lighthouse
+  roles:
+    - role: lighthouse
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+## Лицензия
 
-License
--------
-
-BSD
-
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+MIT
