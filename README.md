@@ -1,6 +1,3 @@
-markdown
-# Ansible Role: Lighthouse
-
 Роль для установки веб-интерфейса [Lighthouse](https://github.com) для ClickHouse и настройки веб-сервера Nginx.
 
 ## Требования
