@@ -1,0 +1,9 @@
+---
+lighthouse_vcs: "https://github.com/VKCOM/lighthouse.git"
+lighthouse_version: "master"
+lighthouse_location_dir: "/var/www/lighthouse"
+lighthouse_nginx_user: "nginx"
+lighthouse_nginx_group: "nginx"
+lighthouse_nginx_port: 80
+lighthouse_nginx_server_name: "localhost"
+lighthouse_nginx_conf_dir: "/etc/nginx/conf.d"

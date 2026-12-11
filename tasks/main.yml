@@ -1,0 +1,64 @@
+
+---
+- name: Install required packages (git, nginx)
+  ansible.builtin.package:
+    name:
+      - git
+      - nginx
+    state: present
+
+- name: Ensure Lighthouse directory exists
+  ansible.builtin.file:
+    path: "{{ lighthouse_location_dir }}"
+    state: directory
+    owner: "{{ lighthouse_nginx_user }}"
+    group: "{{ lighthouse_nginx_group }}"
+    mode: "0755"
+
+- name: Check if valid git repo exists in Lighthouse directory
+  ansible.builtin.stat:
+    path: "{{ lighthouse_location_dir }}/.git/config"
+  register: lighthouse_git_config
+
+- name: Remove broken Lighthouse directory if git config is missing
+  ansible.builtin.file:
+    path: "{{ lighthouse_location_dir }}"
+    state: absent
+  when: not lighthouse_git_config.stat.exists
+
+- name: Mark Lighthouse directory as safe for git
+  ansible.builtin.command:
+    cmd: "git config --global --add safe.directory {{ lighthouse_location_dir }}"
+  changed_when: false
+
+- name: Clone Lighthouse repository
+  ansible.builtin.git:
+    repo: "{{ lighthouse_vcs }}"
+    dest: "{{ lighthouse_location_dir }}"
+    version: "{{ lighthouse_version }}"
+    force: true
+  when: not ansible_check_mode
+
+- name: Set ownership on Lighthouse directory
+  ansible.builtin.file:
+    path: "{{ lighthouse_location_dir }}"
+    owner: "{{ lighthouse_nginx_user }}"
+    group: "{{ lighthouse_nginx_group }}"
+    recurse: true
+  when: not ansible_check_mode
+
+- name: Deploy Nginx configuration for Lighthouse
+  ansible.builtin.template:
+    src: lighthouse.conf.j2
+    dest: "{{ lighthouse_nginx_conf_dir }}/lighthouse.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Ensure Nginx service is started and enabled
+  ansible.builtin.systemd:
+    name: nginx
+    state: started
+    enabled: true
+  when: not ansible_check_mode
